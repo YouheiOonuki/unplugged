@@ -51,17 +51,17 @@
 </head>
 <body class="tool-page">
 
-  <!-- 固定バー（SCREEN.md 1.2）: 印刷ボタンが画面の外にあるときだけ上端に出す -->
-  <div class="fixbar" id="fixbar" role="status" hidden>
-    <span class="fixbar-type" id="fixbar-text"></span>
-    <button type="button" class="btn btn-primary" id="fixbar-print">Print</button>
-  </div>
-
   <header class="app-header">
     <h1>Unplugged coding printables</h1>
     <p class="subtitle">Print a robot board, command cards and answers on A4 or Letter. No sign-up; your settings never leave this browser.</p>
     <p class="lang-switch"><a href="../" hreflang="ja" lang="ja">日本語</a></p>
   </header>
+
+  <!-- 固定バー（SCREEN.md 1.2・D59）: 見出しの下に場所を取り、印刷ボタンが画面の外にあるときだけ screen.js が出す。下へ送ると上端に貼り付く -->
+  <div class="fixbar fixbar-inflow is-off" id="fixbar" role="status">
+    <span class="fixbar-type" id="fixbar-text"></span>
+    <button type="button" class="btn btn-primary" id="fixbar-print">Print</button>
+  </div>
 
   <main class="app-main">
     <div id="shared-banner" class="notice" role="status" hidden></div>
