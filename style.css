@@ -200,9 +200,10 @@ output#mode-note { display: block; }   /* カードの説明は output（段 3 �
 :where(html:not([data-skin="base"])) .opt-state { color: var(--text); font-weight: 400; }
 
 /* 固定バー（SCREEN.md 0 章の 3・D59）: 上端に 1 行、高さ 44px＋下の線 1px。下端は AdSense のアンカー広告が使う。
-   読み込み時は hidden（screen.js が出し入れする。fixed なのでレイアウトはずれない） */
+   見出しの下に場所を取り、screen.js が is-off で消す・出す（レイアウトはずれず、見出しに重ならない） */
+.fixbar.is-off { visibility: hidden; }
 .fixbar {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: calc(var(--tap) + 1px);
+  position: sticky; top: 0; z-index: 50; height: calc(var(--tap) + 1px);
   display: flex; align-items: center; justify-content: center; gap: var(--sp-3); padding: 0 var(--sp-4);
   background: var(--card); border-bottom: 1px solid var(--border);
 }
