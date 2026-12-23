@@ -109,7 +109,7 @@ test('hreflang: 日英が互いを指し、sitemap にも同じ組', () => {
   }
 });
 
-test('K123: 英語の画面にも「保存した内容をすべて消す」（unplugged_ の接頭辞）', () => {
+test('K123: 英語の画面にも「保存したデータをすべて削除」（unplugged_ の接頭辞）', () => {
   assert.match(read('en/index.html'), /data-reset-storage="unplugged_"[^>]*>Delete everything saved \(reset\)</);
   assert.match(read('en/index.html'), /<script src="\.\.\/reset-storage\.js"><\/script>/);
 });
