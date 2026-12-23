@@ -41,7 +41,7 @@
     $('big').checked = s.big; $('name').value = s.name; $('credit').checked = s.credit;
   }
 
-  var bar = window.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'print-row', jump: 'print-row', text: 'fixbar-text', onClick: doPrint });
+  var bar = window.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'btn-print', jump: 'result-card', text: 'fixbar-text', onClick: doPrint });
 
   function render() {
     var s = state();
@@ -50,28 +50,38 @@
     if (s.step === 3) setRadio('mode', 'muki');
     $('mode-note').textContent = s.step === 3 ? '「もし まえが とおれない」は向きのあるカードで使います。' : '「みぎ」「ひだり」はロボットから見た向き（その場で回る）。';
     var out = S.buildPages(s);
-    $('sheets').innerHTML = out.pages.join('') || '<p class="small">印刷するものを選んでください（くわしい設定）。</p>';
-    $('btn-print').disabled = out.pages.length === 0;
-    $('preview-info').textContent = out.pages.length + ' ページ・もんだい ばんごう ' + S.boardId(out.boards[0]);
+    $('sheets').innerHTML = out.pages.join('');
+    var n = out.pages.length, face = C.face(s, n, P);
+    $('btn-print').disabled = $('btn-full').disabled = !n;
+    $('made').textContent = face.made;
+    $('made').setAttribute('data-len', n ? '' : 't');
+    $('made-by').textContent = face.by;
+    $('preview-info').textContent = n ? '全 ' + n + '枚' : '';
+    $('preview-id').textContent = S.boardId(out.boards[0]);
     $('btn-try').href = './try.html' + C.toShareHash(s);
-    var parts = [s.parts.board && '盤面', s.parts.cards && 'カード', s.parts.answer && 'こたえ'].filter(Boolean).join('・') || 'なし';
-    window.YorozuScreen.detailsSummary({ 'opt-more': parts + '、' + s.boards + ' 枚' + (s.big ? '、大きいカード' : '') });
-    bar.set(P.STEPS[s.step] + '・' + P.LEVELS[s.level].name + '（' + out.pages.length + ' ページ）');
-    fitPreview();
+    window.YorozuScreen.detailsSummary({
+      'opt-cards': P.MODES[s.mode] + (s.big ? '・大きいカード' : ''),
+      'opt-parts': (s.boards > 1 ? face.parts.replace(/盤面|こたえ/, '$& ' + s.boards + '枚') : face.parts) || 'なし',
+      'opt-name': (s.name ? s.name + '・' : '') + s.seed,
+    });
+    bar.set(n ? face.made : '');
     if (!sharedView) store.set('settings', s);
     window.yzUsed?.();
     return s;
   }
 
-  // 見本は A4 を画面の幅に縮める（印刷では原寸）
-  function fitPreview() {
-    var box = $('sheets'), w = box.clientWidth, pw = 210 * 96 / 25.4;
-    if (!w) return;
-    var z = Math.min(1, (w - 4) / pw);
-    box.style.setProperty('--z', String(z));
-    box.style.setProperty('--zs', String(z * 0.3));
+  // --- 原寸の見本。見本の絵を押しても開く ---
+  function openFull() {
+    if ($('btn-full').disabled) return;
+    $('full-h').textContent = $('made').textContent;
+    $('full-sheets').innerHTML = $('sheets').innerHTML;
+    $('full').showModal();
+    $('full-sheets').scrollTo(0, 0);
   }
-  addEventListener('resize', fitPreview);
+  $('btn-full').addEventListener('click', openFull);
+  $('sheets').addEventListener('click', openFull);
+  $('full-close').addEventListener('click', function () { $('full').close(); });
+  $('full').addEventListener('close', function () { $('full-sheets').textContent = ''; });
 
   function doPrint() {
     render();
@@ -81,7 +91,7 @@
   $('btn-new').addEventListener('click', function () { $('seed').value = newSeed(); changed(); });
 
   function changed() { if (sharedView) { sharedView = false; $('shared-banner').hidden = true; } render(); }
-  document.querySelectorAll('#sec-type input, #sec-opts input, #opt-more input, #opt-more select').forEach(function (el) {
+  document.querySelectorAll('.v3-set input, .v3-fold input, .v3-fold select').forEach(function (el) {
     el.addEventListener(el.type === 'text' || el.type === 'number' ? 'input' : 'change', changed);
   });
 
@@ -133,12 +143,10 @@
     apply(store.get('settings', null) || { seed: newSeed() });
   }
   render();
+  document.documentElement.classList.remove('js-loading');
 
   // 開いているページに共有リンクを貼ったとき（# だけ変わるので読み込み直さない）も、共有の盤面にする
   addEventListener('hashchange', function () { if (C.fromShareHash(location.hash)) location.reload(); });
-
-  // ブラウザのメニュー（Ctrl+P）から印刷しても見本がそのまま出る（見本の DOM を印刷するので白紙にならない）
-  addEventListener('beforeprint', fitPreview);
 
   // オフライン対応。登録は './sw.js' だけ（README 13）
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

@@ -39,7 +39,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 
 | ファイル | 役割 |
 |---------|------|
-| `index.html` / `main.js` | 本体（設定 → 印刷ボタン → 見本 → くわしい設定・共有・保存） |
+| `index.html` / `main.js` | 本体（枚数と印刷ボタン → 主な設定 → 見本 → 折りたたみの設定・共有・保存） |
 | `try.html` / `try.js` | ためす画面（こどもが操作する。AdSense は meta だけ） |
 | `jugyou.html` | 授業の流れ（3 つの例） |
 | `guide.html` | 使い方・カードのきまり・よくある質問・ご利用上の注意・更新履歴 |
