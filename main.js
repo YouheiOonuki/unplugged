@@ -56,6 +56,8 @@
     $('made').textContent = face.made;
     $('made').setAttribute('data-len', n ? '' : 't');
     $('made-by').textContent = face.by;
+    $('btn-full').textContent = n > 1 ? n + '枚すべて見る' : '大きく見る';
+    $('thumbs').innerHTML = out.pages.slice(1).join('');
     $('preview-info').textContent = n ? '全 ' + n + '枚' : '';
     $('preview-id').textContent = S.boardId(out.boards[0]);
     $('btn-try').href = './try.html' + C.toShareHash(s);
@@ -70,18 +72,55 @@
     return s;
   }
 
-  // --- 原寸の見本。見本の絵を押しても開く ---
-  function openFull() {
+  // --- 印刷する紙を全部見せる。はじめは画面の幅に合わせ、紙を押すと原寸（幅に収まる画面では、はじめから原寸） ---
+  var full = $('full'), papers = $('full-sheets'), PAPER_W = 210 * 96 / 25.4;
+  function openFull(page) {
     if ($('btn-full').disabled) return;
     $('full-h').textContent = $('made').textContent;
-    $('full-sheets').innerHTML = $('sheets').innerHTML;
-    $('full').showModal();
-    $('full-sheets').scrollTo(0, 0);
+    papers.innerHTML = $('sheets').innerHTML;
+    full.showModal();
+    actual(false);
+    fitFull();
+    papers.scrollTo(0, page ? papers.children[page].getBoundingClientRect().top - papers.children[0].getBoundingClientRect().top : 0);
   }
-  $('btn-full').addEventListener('click', openFull);
-  $('sheets').addEventListener('click', openFull);
-  $('full-close').addEventListener('click', function () { $('full').close(); });
-  $('full').addEventListener('close', function () { $('full-sheets').textContent = ''; });
+  function fitFull() {
+    if (!full.open) return;
+    var cs = getComputedStyle(papers), z = Math.min(1, (papers.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / PAPER_W);
+    papers.style.setProperty('--fit', String(z));
+    papers.classList.toggle('is-fit', z === 1);
+    $('full-zoom').hidden = z === 1;
+  }
+  function actual(on) {
+    papers.classList.toggle('is-actual', on);
+    $('full-zoom').textContent = on ? '全体を見る' : '原寸にする';
+  }
+  // 押した所（ボタンの時は画面の上の左）が、大きさを替えても同じ位置に来るようにする
+  function toggleActual(sheet, x, y) {
+    if ($('full-zoom').hidden) return;
+    var a = sheet.getBoundingClientRect(), fx = (x - a.left) / a.width, fy = (y - a.top) / a.height;
+    actual(!papers.classList.contains('is-actual'));
+    var b = sheet.getBoundingClientRect();
+    papers.scrollBy(b.left + fx * b.width - x, b.top + fy * b.height - y);
+  }
+  papers.addEventListener('click', function (e) {
+    var s = e.target.closest('.sheet');
+    if (s) toggleActual(s, e.clientX, e.clientY);
+  });
+  $('full-zoom').addEventListener('click', function () {
+    var top = papers.getBoundingClientRect().top;
+    var s = Array.prototype.find.call(papers.children, function (x) { return x.getBoundingClientRect().bottom > top + 40; });
+    var r = s.getBoundingClientRect();
+    toggleActual(s, Math.max(r.left, 0), Math.max(r.top, top));
+  });
+  addEventListener('resize', fitFull);
+  $('btn-full').addEventListener('click', function () { openFull(0); });
+  $('sheets').addEventListener('click', function () { openFull(0); });
+  $('thumbs').addEventListener('click', function (e) {
+    var s = e.target.closest('.sheet');
+    if (s) openFull(1 + Array.prototype.indexOf.call(this.children, s));
+  });
+  $('full-close').addEventListener('click', function () { full.close(); });
+  full.addEventListener('close', function () { papers.textContent = ''; });
 
   function doPrint() {
     render();

@@ -373,6 +373,8 @@ details.about-tool ul { padding-left: 1.2rem; margin: var(--sp-1) 0 var(--sp-2);
   .sample-side .small { margin: 0; line-height: 1.4; }
   .sample-side .small span { display: block; white-space: nowrap; }
   .sample-side .btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 var(--sp-3); font-size: 16px; text-decoration: none; }
+  .thumbs { display: none; }
+  .thumbs .sheet { zoom: calc(118 / 1122.5); border: 1px solid var(--border); cursor: zoom-in; }
   .sample-n { font-size: 22px; font-weight: 700; line-height: 1.4; min-height: 1.4em; }
 }
 /* 狭い幅: 見本の 1 枚目の全体を、最初の画面に入れる */
@@ -385,7 +387,7 @@ details.about-tool ul { padding-left: 1.2rem; margin: var(--sp-1) 0 var(--sp-2);
   html .v3-make .v3-say2 { min-height: 96px; }   /* 条件の行が 2 行になっても、下の欄が動かない */
   .v3-make .tile { padding-inline: 2px; }
   .v3-make .t-name { font-size: 15px; }
-  .sample-n { flex-basis: 100%; }
+  .sample-n, #btn-full { flex-basis: 100%; }   /* 字の長さが替わっても、並びの行の数が変わらない */
 }
 /* 見本の横にボタンが入らない幅では、下に並べる */
 @media screen and (max-width: 379.98px), screen and (min-width: 800px) and (max-width: 1239.98px) {
@@ -394,13 +396,18 @@ details.about-tool ul { padding-left: 1.2rem; margin: var(--sp-1) 0 var(--sp-2);
 }
 @media screen and (min-width: 800px) { .v3-sample { --paper-h: 400; } }
 @media screen and (min-width: 1240px) { .v3-sample { --paper-h: 480; } }
-/* 原寸の見本 */
+/* 2 枚目からの小さい絵 */
+@media screen and (min-width: 800px) { .thumbs { display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; margin-top: var(--sp-2); } }
+/* 紙を全部見せる画面。はじめは幅に合わせ（--fit）、.is-actual で原寸 */
 .full { width: 100%; max-width: 900px; height: 100%; max-height: 100%; margin: 0 auto; padding: 0; border: 0; background: var(--bg-2); color: var(--text); }
 .full[open] { display: flex; flex-direction: column; }
 .full::backdrop { background: rgb(0 0 0 / 60%); }
-.full-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) var(--sp-4); background: var(--bg); font-weight: 700; }
+.full-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4); background: var(--bg); font-weight: 700; }
+.full-bar p { margin-right: auto; }
 .full .sheets { flex: 1; min-height: 0; margin: 0; padding: var(--sp-4); overflow: auto; overscroll-behavior: contain; }
-.full .sheets .sheet, .full .sheets .sheet + .sheet { display: flex; zoom: 1; margin: 0 auto var(--sp-4); }
+.full .sheets .sheet, .full .sheets .sheet + .sheet { display: flex; zoom: var(--fit, 1); margin: 0 auto 16px; cursor: zoom-in; }
+.full .sheets.is-actual .sheet, .full .sheets.is-actual .sheet + .sheet { zoom: 1; cursor: zoom-out; }
+.full .sheets.is-fit .sheet, .full .sheets.is-fit .sheet + .sheet { cursor: default; }
 
 @page { size: A4 portrait; margin: 0; }
 @media print {

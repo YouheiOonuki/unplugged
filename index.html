@@ -109,9 +109,10 @@
       <div class="sample-side">
         <p class="sample-n" id="preview-info"></p>
         <p class="small">もんだい ばんごう <span id="preview-id"></span></p>
-        <button type="button" class="btn" id="btn-full" aria-haspopup="dialog">原寸で見る</button>
+        <button type="button" class="btn" id="btn-full" aria-haspopup="dialog">すべて見る</button>
         <button type="button" class="btn" id="btn-new">べつの盤面にする</button>
         <a class="btn" id="btn-try" href="./try.html">ブラウザでためす</a>
+        <div class="thumbs" id="thumbs" aria-hidden="true"></div>
       </div>
     </section>
 
@@ -199,10 +200,10 @@
 
   </main>
 
-  <!-- 原寸: 印刷する紙を全部、縮めずに見せる（中身は開いた時に #sheets から写す。印刷には出ない） -->
+  <!-- 紙を全部、画面の幅に合わせて見せる。紙を押すと原寸（中身は開いた時に #sheets から写す。印刷には出ない） -->
   <dialog class="full" id="full" aria-labelledby="full-h">
-    <div class="full-bar"><p id="full-h"></p><button type="button" class="btn" id="full-close">閉じる</button></div>
-    <div class="sheets" id="full-sheets" tabindex="0" role="group" aria-label="原寸の見本"></div>
+    <div class="full-bar"><p id="full-h"></p><button type="button" class="btn" id="full-zoom">原寸にする</button><button type="button" class="btn" id="full-close">閉じる</button></div>
+    <div class="sheets" id="full-sheets" tabindex="0" role="group" aria-label="印刷する紙"></div>
   </dialog>
 
   <footer class="v3-foot">

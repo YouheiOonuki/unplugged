@@ -35,7 +35,7 @@ test('触っている所が動かない。面・見本の枚数と PDF の枚数
       await p.route(/^https?:/, (r) => r.abort());
       await p.goto(url);
       await p.addStyleTag({ content: '* { overflow-anchor: none !important }' });
-      const box = (s) => p.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { top: r.top, width: r.width, height: r.height, bottom: r.bottom }; }, s);
+      const box = (s) => p.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { top: r.top, left: r.left, width: r.width, height: r.height, bottom: r.bottom }; }, s);
       const same = async (name) => {
         const pdf = (await p.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page\b/g).length;
         assert.equal(await p.textContent('#made'), `A4 ${pdf}枚`, name);
@@ -67,8 +67,17 @@ test('触っている所が動かない。面・見本の枚数と PDF の枚数
       await still('#part-board', () => p.click('#part-board'), '盤面を戻す');
       await still('#btn-full', async () => {
         await p.click('#btn-full');
-        const n = await p.locator('#full .sheet').count(), f = await box('#full .sheet');
+        const n = await p.locator('#full .sheet').count();
+        assert.equal(await p.textContent('#btn-full'), '3枚すべて見る');
+        let f = await box('#full .sheet');
         assert.equal(n, 3);
+        assert.equal(await p.locator('#thumbs .sheet:visible').count(), width < 800 ? 0 : 2, '2 枚目からの小さい絵');
+        if (width < 826) {   // はじめは幅に合わせて全体、押すと原寸
+          assert.ok(f.width <= width && f.width > width - 40, `幅に合わせる ${f.width}`);
+          await p.locator('#full .sheet').first().click({ position: { x: 100, y: 200 } });
+          f = await box('#full .sheet');
+          assert.ok(Math.abs((f.width * 100) / (width - 32) + f.left - 116) < 6, `押した所が動かない ${f.left}`);
+        }
         assert.ok(Math.abs(f.width - 793.7) < 2 && Math.abs(f.height - 1122.5) < 2, `原寸 ${f.width}x${f.height}`);
         await same('原寸を開いたまま');
         await p.click('#full-close');
