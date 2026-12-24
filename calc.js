@@ -108,7 +108,15 @@
     return { ok: true, data: data };
   }
 
-  var api = { normalizeSettings: normalizeSettings, toShareHash: toShareHash, fromShareHash: fromShareHash, backupFileName: backupFileName, buildBackup: buildBackup, parseBackup: parseBackup };
+  // 画面の面の字（日本語の画面）: 出来上がる紙の枚数と、その中身。問題の番号は開くたびに替わるので入れない
+  function face(s, pages, puzzle) {
+    var lv = puzzle.LEVELS[s.level];
+    var parts = [s.parts.board && '盤面', s.parts.cards && 'カード', s.parts.answer && 'こたえ'].filter(Boolean).join('・');
+    if (!pages) return { made: '印刷するものを選んでください。', by: '', parts: parts };
+    return { made: 'A4 ' + pages + '枚', by: puzzle.STEPS[s.step] + ' ' + lv.w + '×' + lv.h + '／' + parts, parts: parts };
+  }
+
+  var api = { face: face, normalizeSettings: normalizeSettings, toShareHash: toShareHash, fromShareHash: fromShareHash, backupFileName: backupFileName, buildBackup: buildBackup, parseBackup: parseBackup };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Calc = api;
 })(this);

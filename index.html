@@ -21,7 +21,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -45,95 +45,121 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./skin-v3.css">
+  <!-- 面の 1 行と見本は main.js で書くので、書き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
+  <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <body class="tool-page">
 
-  <header class="app-header">
-    <h1>アンプラグド・プログラミング教材メーカー</h1>
-    <p class="subtitle">ロボットの盤面・命令カード・答えを A4 で印刷。登録なし、設定は外部に送信しません。</p>
-    <p class="lang-switch"><a href="./en/" hreflang="en" lang="en">English</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="./en/" lang="en" hreflang="en">English</a>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.2・D59）: 見出しの下に場所を取り、印刷ボタンが画面の外にあるときだけ screen.js が出す。下へ送ると上端に貼り付く -->
-  <div class="fixbar fixbar-inflow is-off" id="fixbar" role="status">
-    <span class="fixbar-type" id="fixbar-text"></span>
-    <button type="button" class="btn btn-primary" id="fixbar-print">印刷する</button>
+  <!-- 面が画面の外にある間、上端に出す 1 行。押すと印刷する（SCREEN.md 1.1「v3 の頁」）。印刷するものが無い間は出ない -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <button type="button"><span id="fixbar-text"></span><b>印刷する</b></button>
   </div>
 
-  <main class="app-main">
-    <div id="shared-banner" class="notice" role="status" hidden></div>
+  <main class="v3-make">
 
-    <!-- 1. 種類（段階） -->
-    <section class="card" id="sec-type" aria-labelledby="h-type">
-      <h2 id="h-type">ならうこと</h2>
-      <div class="types">
-        <label class="tile"><input type="radio" name="step" value="1" checked><span class="t-ico" aria-hidden="true">1</span><span class="t-name">じゅんばん</span><span class="t-sub">順次</span></label>
-        <label class="tile"><input type="radio" name="step" value="2"><span class="t-ico" aria-hidden="true">2</span><span class="t-name">くりかえし</span><span class="t-sub">反復</span></label>
-        <label class="tile"><input type="radio" name="step" value="3"><span class="t-ico" aria-hidden="true">3</span><span class="t-name">もし</span><span class="t-sub">分岐</span></label>
+    <h1>アンプラグド・プログラミング教材メーカー</h1>
+
+    <!-- 面: 出来上がる物の 1 行・条件・主のボタン 1 つ -->
+    <section class="v3-out" id="result-card" tabindex="-1" aria-label="印刷する紙">
+      <div class="v3-say2" aria-live="polite">
+        <p class="v3-made" id="made"></p>
+        <p class="v3-by" id="made-by"></p>
       </div>
+      <button type="button" class="btn-primary" id="btn-print">印刷する</button>
     </section>
 
-    <!-- 2. 最小の設定（SCREEN.md 1.2 の 3） -->
-    <fieldset class="card req" id="sec-opts">
-      <legend>盤面とカード</legend>
-      <div class="field">
-        <span class="lbl-plain" id="lbl-level">むずかしさ</span>
-        <div class="seg" role="radiogroup" aria-labelledby="lbl-level">
-          <label><input type="radio" name="level" value="easy" checked> かんたん 4×4</label>
-          <label><input type="radio" name="level" value="normal"> ふつう 5×5</label>
-          <label><input type="radio" name="level" value="hard"> むずかしい 6×6</label>
+    <!-- 主な入力 -->
+    <div class="v3-set">
+      <div id="shared-banner" class="notice" role="status" hidden></div>
+      <fieldset class="pick">
+        <legend>ならうこと</legend>
+        <div class="types">
+            <label class="tile"><input type="radio" name="step" value="1" checked><span class="t-name">じゅんばん</span><span class="t-sub">順次</span></label>
+            <label class="tile"><input type="radio" name="step" value="2"><span class="t-name">くりかえし</span><span class="t-sub">反復</span></label>
+            <label class="tile"><input type="radio" name="step" value="3"><span class="t-name">もし</span><span class="t-sub">分岐</span></label>
         </div>
-      </div>
-      <div class="field">
-        <span class="lbl-plain" id="lbl-mode">カード</span>
-        <div class="seg" role="radiogroup" aria-labelledby="lbl-mode">
-          <label><input type="radio" name="mode" value="yaji" checked> やじるし ↑→↓←</label>
-          <label><input type="radio" name="mode" value="muki"> まえ・みぎ・ひだり</label>
+      </fieldset>
+      <fieldset class="pick">
+        <legend>むずかしさ</legend>
+        <div class="types">
+            <label class="tile"><input type="radio" name="level" value="easy" checked><span class="t-name">かんたん</span><span class="t-sub">4×4</span></label>
+            <label class="tile"><input type="radio" name="level" value="normal"><span class="t-name">ふつう</span><span class="t-sub">5×5</span></label>
+            <label class="tile"><input type="radio" name="level" value="hard"><span class="t-name">むずかしい</span><span class="t-sub">6×6</span></label>
         </div>
-        <output class="hint" id="mode-note">「みぎ」「ひだり」はロボットから見た向き（その場で回る）。</output>
-      </div>
-    </fieldset>
-
-    <!-- 3. 主なボタン -->
-    <div class="btn-row print-row" id="print-row">
-      <button type="button" class="btn btn-primary" id="btn-print">印刷する</button>
-      <button type="button" class="btn" id="btn-new">べつの盤面にする</button>
-      <a class="chip" id="btn-try" href="./try.html">ブラウザでためす</a>
+      </fieldset>
     </div>
 
-    <!-- 4. 見本（印刷ではこの DOM がそのまま出る） -->
-    <section class="card" id="sec-preview" aria-labelledby="h-preview">
-      <h2 id="h-preview">プレビュー <span class="small" id="preview-info"></span></h2>
-      <div class="sheets" id="sheets" aria-live="polite"></div>
+    <!-- 見本。印刷ではこの #sheets がそのまま出る（画面では 1 枚目だけを縮めて見せる） -->
+    <section class="v3-sample" id="sec-preview" aria-labelledby="h-preview">
+      <h2 id="h-preview">印刷の見本</h2>
+      <div class="sheets" id="sheets"></div>
+      <div class="sample-side">
+        <p class="sample-n" id="preview-info"></p>
+        <p class="small">もんだい ばんごう <span id="preview-id"></span></p>
+        <button type="button" class="btn" id="btn-full" aria-haspopup="dialog">すべて見る</button>
+        <button type="button" class="btn" id="btn-new">べつの盤面にする</button>
+        <a class="btn" id="btn-try" href="./try.html">ブラウザでためす</a>
+        <div class="thumbs" id="thumbs" aria-hidden="true"></div>
+      </div>
     </section>
 
-    <!-- 5. くわしい設定 -->
-    <details class="card opt no-print" id="opt-more">
-      <summary>くわしい設定: <span class="opt-state"></span></summary>
-      <fieldset class="field plain">
-        <legend>印刷するもの</legend>
-        <label class="inline"><input type="checkbox" id="part-board" checked> 盤面（プログラムを書くらん・ロボットのコマつき）</label>
-        <label class="inline"><input type="checkbox" id="part-cards" checked> 命令カード（切り取って使う）</label>
-        <label class="inline"><input type="checkbox" id="part-answer" checked> こたえ（先生・おうちの人用）</label>
-      </fieldset>
-      <div class="field">
-        <label for="boards">盤面の数</label>
-        <select id="boards"><option value="1">1 枚</option><option value="2">2 枚</option><option value="3">3 枚</option><option value="4">4 枚</option></select>
+    <!-- 折りたたみの設定。summary に今の状態を出す。開いた状態は保存しない -->
+    <div class="v3-fold">
+      <div class="v3-opts">
+      <details class="v3-opt" id="opt-cards">
+        <summary>カード <span class="opt-state"></span></summary>
+        <fieldset class="field plain">
+          <legend>カードの種類</legend>
+          <label class="inline"><input type="radio" name="mode" value="yaji" checked> やじるし ↑→↓←</label>
+          <label class="inline"><input type="radio" name="mode" value="muki"> まえ・みぎ・ひだり</label>
+          <output class="hint" id="mode-note">「みぎ」「ひだり」はロボットから見た向き（その場で回る）。</output>
+        </fieldset>
+        <label class="inline"><input type="checkbox" id="big"> カードを大きく（黒板に貼る。1 ページ 6 まい）</label>
+      </details>
+      <details class="v3-opt" id="opt-parts">
+        <summary>印刷するもの <span class="opt-state"></span></summary>
+        <fieldset class="field plain">
+          <legend class="visually-hidden">印刷するもの</legend>
+          <label class="inline"><input type="checkbox" id="part-board" checked> 盤面（プログラムを書くらん・ロボットのコマつき）</label>
+          <label class="inline"><input type="checkbox" id="part-cards" checked> 命令カード（切り取って使う）</label>
+          <label class="inline"><input type="checkbox" id="part-answer" checked> こたえ（先生・おうちの人用）</label>
+        </fieldset>
+        <div class="field">
+          <label for="boards">盤面の数</label>
+          <select id="boards"><option value="1">1 枚</option><option value="2">2 枚</option><option value="3">3 枚</option><option value="4">4 枚</option></select>
+        </div>
+      </details>
+      <details class="v3-opt" id="opt-name">
+        <summary>なまえ・もんだい ばんごう <span class="opt-state"></span></summary>
+        <div class="field">
+          <label for="name">なまえ（盤面に入れる。空欄なら書くらん）</label>
+          <input type="text" id="name" maxlength="20" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="seed">もんだい ばんごう（同じ番号なら同じ盤面）</label>
+          <input type="number" id="seed" min="1" max="99999" inputmode="numeric">
+        </div>
+        <label class="inline"><input type="checkbox" id="credit" checked> ページの下に「yorozu-craft.com/unplugged/print/ で作成」</label>
+      </details>
       </div>
-      <label class="inline field"><input type="checkbox" id="big"> カードを大きく（黒板に貼る。1 ページ 6 まい）</label>
-      <div class="field">
-        <label for="name">なまえ（盤面に入れる。空欄なら書くらん）</label>
-        <input type="text" id="name" maxlength="20" autocomplete="off">
-      </div>
-      <label class="inline field"><input type="checkbox" id="credit" checked> ページの下に「yorozu-craft.com/unplugged/print/ で作成」</label>
-      <div class="field">
-        <label for="seed">もんだい ばんごう（同じ番号なら同じ盤面）</label>
-        <input type="number" id="seed" min="1" max="99999" inputmode="numeric">
-      </div>
-    </details>
+    </div>
 
-    <!-- 6. 共有・保存 -->
-    <details class="card opt no-print" id="file-box">
+    <div class="v3-rest">
+      <div class="v3-opts">
+    <details class="v3-opt" id="file-box">
       <summary>共有・保存</summary>
       <p class="small">設定はこの端末のブラウザ（localStorage、キー <code>unplugged_settings</code>）にだけ保存され、外部には送信されません。書き出し・読み込みはこの画面のボタンから。</p>
       <div class="btn-row">
@@ -147,7 +173,7 @@
     </details>
 
     <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04） -->
-    <details class="about-tool card opt no-print" id="about-tool">
+    <details class="about-tool v3-opt" id="about-tool">
       <summary>使い方・しくみ・注意</summary>
       <h3>アンプラグド教材メーカーでできること</h3>
       <p>コンピュータを使わずに、カードを並べてロボットをゴールまで動かす教材を作ります。盤面・命令カード・こたえを A4 に印刷するか、印刷の画面で PDF に保存できます。無料で、登録はいりません。</p>
@@ -164,11 +190,23 @@
       <p>カードのきまりとよくある質問は<a href="./guide.html">使い方</a>に、授業の流れは<a href="./jugyou.html">授業の流れ（3 つの例）</a>に。</p>
     </details>
     <!-- /about-tool -->
+      </div>
+      <div class="v3-end">
+        <p class="link-row"><a href="./guide.html">使い方・カードのきまり・よくある質問</a></p>
+        <p><a href="./jugyou.html">授業の流れ（3 つの例）</a></p>
+        <p><a href="../print-help.html">スマホで印刷する</a></p>
+      </div>
+    </div>
 
-    <p class="small no-print"><a href="./guide.html">使い方・カードのきまり・よくある質問</a> ／ <a href="./jugyou.html">授業の流れ（3 つの例）</a> ／ <a href="../print-help.html">スマホで印刷する</a></p>
   </main>
 
-  <footer class="app-footer">
+  <!-- 紙を全部、画面の幅に合わせて見せる。紙を押すと原寸（中身は開いた時に #sheets から写す。印刷には出ない） -->
+  <dialog class="full" id="full" aria-labelledby="full-h">
+    <div class="full-bar"><p id="full-h"></p><button type="button" class="btn" id="full-zoom">原寸にする</button><button type="button" class="btn" id="full-close">閉じる</button></div>
+    <div class="sheets" id="full-sheets" tabindex="0" role="group" aria-label="印刷する紙"></div>
+  </dialog>
+
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../">yorozu-craft トップ</a></li><!-- yorozu-foot:begin genre li --><li><a href="https://yorozu-craft.com/gakko/">学校</a></li><!-- yorozu-foot:end -->
@@ -183,6 +221,7 @@
 
   <script src="./used.js"></script>
   <script src="./screen.js"></script>
+  <script src="./screen-v3.js"></script>
   <script src="./puzzle.js"></script>
   <script src="./calc.js"></script>
   <script src="./sheets.js"></script>
