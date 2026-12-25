@@ -116,7 +116,15 @@
     return { made: 'A4 ' + pages + '枚', by: puzzle.STEPS[s.step] + ' ' + lv.w + '×' + lv.h + '／' + parts, parts: parts };
   }
 
-  var api = { face: face, normalizeSettings: normalizeSettings, toShareHash: toShareHash, fromShareHash: fromShareHash, backupFileName: backupFileName, buildBackup: buildBackup, parseBackup: parseBackup };
+  // 英語の画面の面の字。用紙を選べるので、枚数に用紙の名を付ける
+  function faceEn(s, pages, puzzle, sheets, paper) {
+    var lv = puzzle.LEVELS[s.level];
+    var parts = [s.parts.board && 'board', s.parts.cards && 'cards', s.parts.answer && 'answers'].filter(Boolean).join(', ');
+    if (!pages) return { made: 'Choose what to print.', by: '', parts: parts };
+    return { made: pages + (pages === 1 ? ' page, ' : ' pages, ') + (paper === 'letter' ? 'US Letter' : 'A4'), by: sheets.STEPS_EN[s.step] + ' ' + lv.w + '×' + lv.h + ': ' + parts, parts: parts };
+  }
+
+  var api = { face: face, faceEn: faceEn, normalizeSettings: normalizeSettings, toShareHash: toShareHash, fromShareHash: fromShareHash, backupFileName: backupFileName, buildBackup: buildBackup, parseBackup: parseBackup };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Calc = api;
 })(this);

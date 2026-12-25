@@ -5,16 +5,17 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const C = require('../calc.js'), P = require('../puzzle.js'), S = require('../sheets.js');
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const url = require('node:url').pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
+const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const urlOf = (f) => require('node:url').pathToFileURL(path.join(__dirname, '..', f)).href;
 
-test('面 → 主な入力 → 見本 → 折りたたみの設定 → そのほかの順。主のボタンは 1 つで面の中。h1 と JSON-LD の name が同じ', () => {
+for (const [f, up] of [['index.html', './'], ['en/index.html', '../']]) test(f + ': 面 → 主な入力 → 見本 → 折りたたみの設定 → そのほかの順。主のボタンは 1 つで面の中。h1 と JSON-LD の name が同じ', () => {
+  const html = read(f);
   const at = ['<main class="v3-make">', '<h1>', 'class="v3-out"', 'id="made"', 'class="btn-primary"', 'class="v3-set"', 'name="step"', 'name="level"', 'class="v3-sample"', 'id="sheets"', 'class="v3-fold"', 'id="opt-cards"', 'class="v3-rest"', '</main>', '<dialog'].map((s) => html.indexOf(s));
   assert.ok(at[0] > 0);
   assert.deepEqual(at, [...at].sort((a, b) => a - b));
   assert.equal(html.split('btn-primary').length - 1, 1);
   assert.equal(html.match(/<h1>([^<]+)<\/h1>/)[1], html.match(/"name": "([^"]+)"/)[1]);
-  assert.ok(html.indexOf('./skin-v3.css') > html.indexOf('./style.css'));
+  assert.ok(html.indexOf(`href="${up}skin-v3.css"`) > html.indexOf(`href="${up}style.css"`));
   assert.doesNotMatch(html, /app-header|app-main|app-footer/);
 });
 test('面の字: 枚数・ならうこと・マスの数・中身。問題の番号は入れない', () => {
@@ -23,23 +24,34 @@ test('面の字: 枚数・ならうこと・マスの数・中身。問題の番
   assert.deepEqual(f({ step: 2, level: 'hard', parts: { board: false, cards: false, answer: true } }), { made: 'A4 1枚', by: 'くりかえし 6×6／こたえ', parts: 'こたえ' });
   assert.deepEqual(f({ parts: { board: false, cards: false, answer: false } }), { made: '印刷するものを選んでください。', by: '', parts: '' });
 });
+test('面の字（英語）: 枚数・用紙・ならうこと・マスの数・中身', () => {
+  const f = (o, paper) => { const s = C.normalizeSettings({ step: 1, level: 'easy', mode: 'yaji', seed: 12345, boards: 1, parts: { board: true, cards: true, answer: true }, ...o }); return C.faceEn(s, S.buildPages(Object.assign({}, s, { lang: 'en', paper })).pages.length, P, S, paper); };
+  assert.deepEqual(f({}, 'a4'), { made: '3 pages, A4', by: 'Sequence 4×4: board, cards, answers', parts: 'board, cards, answers' });
+  assert.deepEqual(f({ step: 3, level: 'hard', mode: 'muki', parts: { board: false, cards: false, answer: true } }, 'letter'), { made: '1 page, US Letter', by: 'If 6×6: answers', parts: 'answers' });
+  assert.deepEqual(f({ parts: { board: false, cards: false, answer: false } }, 'a4'), { made: 'Choose what to print.', by: '', parts: '' });
+});
 
 let hasPw = true;
 try { require.resolve('playwright'); } catch (e) { hasPw = false; }
 // 本物の画面: NODE_PATH=<playwright を入れた node_modules> node --test tests/v3-make.test.js
-test('触っている所が動かない。面・見本の枚数と PDF の枚数が同じ。見本の高さ。原寸', { skip: !hasPw && 'playwright が無い' }, async () => {
+const views = [
+  { name: '日本語', file: 'index.html', w: 793.7, h: 1122.5, made: (n) => `A4 ${n}枚`, info: (n) => `全 ${n}枚`, all: '3枚すべて見る' },
+  { name: '英語 A4', file: 'en/index.html', locale: 'en-GB', w: 793.7, h: 1122.5, made: (n) => `${n} pages, A4`, info: (n) => `${n} pages`, all: 'See all 3 pages' },
+  { name: '英語 US Letter', file: 'en/index.html', locale: 'en-US', w: 816, h: 1056, made: (n) => `${n} pages, US Letter`, info: (n) => `${n} pages`, all: 'See all 3 pages' },
+];
+for (const v of views) test(v.name + ': 触っている所が動かない。面・見本の枚数と PDF の枚数が同じ。見本の高さ。原寸', { skip: !hasPw && 'playwright が無い' }, async () => {
   const b = await require('playwright').chromium.launch();
   try {
     for (const [width, height] of [[320, 568], [360, 640], [390, 844], [800, 900], [1024, 768], [1280, 800]]) {
-      const p = await b.newPage({ viewport: { width, height } });
+      const p = await b.newPage({ viewport: { width, height }, locale: v.locale || 'ja-JP' });
       await p.route(/^https?:/, (r) => r.abort());
-      await p.goto(url);
+      await p.goto(urlOf(v.file));
       await p.addStyleTag({ content: '* { overflow-anchor: none !important }' });
       const box = (s) => p.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { top: r.top, left: r.left, width: r.width, height: r.height, bottom: r.bottom }; }, s);
       const same = async (name) => {
         const pdf = (await p.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page\b/g).length;
-        assert.equal(await p.textContent('#made'), `A4 ${pdf}枚`, name);
-        assert.equal(await p.textContent('#preview-info'), `全 ${pdf}枚`, name);
+        assert.equal(await p.textContent('#made'), v.made(pdf), name);
+        assert.equal(await p.textContent('#preview-info'), v.info(pdf), name);
         assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width} ${name}: 横にはみ出さない`);
       };
       const still = async (see, act, name) => {
@@ -68,17 +80,17 @@ test('触っている所が動かない。面・見本の枚数と PDF の枚数
       await still('#btn-full', async () => {
         await p.click('#btn-full');
         const n = await p.locator('#full .sheet').count();
-        assert.equal(await p.textContent('#btn-full'), '3枚すべて見る');
+        assert.equal(await p.textContent('#btn-full'), v.all);
         let f = await box('#full .sheet');
         assert.equal(n, 3);
         assert.equal(await p.locator('#thumbs .sheet:visible').count(), width < 800 ? 0 : 2, '2 枚目からの小さい絵');
-        if (width < 826) {   // はじめは幅に合わせて全体、押すと原寸
+        if (width < v.w + 32) {   // はじめは幅に合わせて全体、押すと原寸
           assert.ok(f.width <= width && f.width > width - 40, `幅に合わせる ${f.width}`);
           await p.locator('#full .sheet').first().click({ position: { x: 100, y: 200 } });
           f = await box('#full .sheet');
           assert.ok(Math.abs((f.width * 100) / (width - 32) + f.left - 116) < 6, `押した所が動かない ${f.left}`);
         }
-        assert.ok(Math.abs(f.width - 793.7) < 2 && Math.abs(f.height - 1122.5) < 2, `原寸 ${f.width}x${f.height}`);
+        assert.ok(Math.abs(f.width - v.w) < 2 && Math.abs(f.height - v.h) < 2, `原寸 ${f.width}x${f.height}`);
         await same('原寸を開いたまま');
         await p.click('#full-close');
       }, '原寸を開いて閉じる');
