@@ -45,7 +45,8 @@
     $('big').checked = s.big; $('name').value = s.name; $('credit').checked = s.credit;
   }
 
-  var bar = window.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'print-row', jump: 'print-row', text: 'fixbar-text', onClick: doPrint });
+  window.FullView({ width: function () { return paper() === 'letter' ? 215.9 : 210; }, fit: 'Fit to width', actual: 'Actual size' });
+  var bar = window.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'btn-print', jump: 'result-card', text: 'fixbar-text', onClick: doPrint });
 
   function render() {
     var s = state(), pp = paper();
@@ -54,30 +55,29 @@
     if (s.step === 3) { setRadio('mode', 'muki'); s.mode = 'muki'; }
     $('mode-note').textContent = s.step === 3 ? '"If blocked" works with Forward and turn cards.' : 'Arrows move one square that way. Turn cards turn the robot on its square.';
     var out = S.buildPages(Object.assign({}, s, { lang: 'en', paper: pp }));
-    $('sheets').className = 'sheets' + (pp === 'letter' ? ' letter' : '');
     $('page-size').textContent = '@page { size: ' + (pp === 'letter' ? 'letter' : 'A4') + ' portrait; margin: 0; }';
-    $('sheets').innerHTML = out.pages.join('') || '<p class="small">Choose what to print (More settings).</p>';
-    $('btn-print').disabled = out.pages.length === 0;
-    $('preview-info').textContent = out.pages.length + (out.pages.length === 1 ? ' page' : ' pages') + ' · puzzle ' + S.boardId(out.boards[0]);
-    var parts = [s.parts.board && 'board', s.parts.cards && 'cards', s.parts.answer && 'answers'].filter(Boolean).join(', ') || 'nothing';
-    window.YorozuScreen.detailsSummary({ 'opt-more': (pp === 'letter' ? 'US Letter' : 'A4') + '; ' + parts + '; ' + s.boards + (s.boards === 1 ? ' board' : ' boards') + (s.big ? '; large cards' : '') });
-    bar.set(S.STEPS_EN[s.step] + ' · ' + S.LEVELS_EN[s.level] + ' (' + out.pages.length + (out.pages.length === 1 ? ' page)' : ' pages)'));
-    fitPreview();
+    ['sheets', 'thumbs'].forEach(function (id) { $(id).classList.toggle('letter', pp === 'letter'); });
+    $('sheets').innerHTML = out.pages.join('');
+    $('thumbs').innerHTML = out.pages.slice(1).join('');
+    var n = out.pages.length, face = C.faceEn(s, n, P, S, pp);
+    $('btn-print').disabled = $('btn-full').disabled = !n;
+    $('made').textContent = face.made;
+    $('made').setAttribute('data-len', n ? '' : 't');
+    $('made-by').textContent = face.by;
+    $('btn-full').textContent = n > 1 ? 'See all ' + n + ' pages' : 'See it larger';
+    $('preview-info').textContent = n ? n + (n === 1 ? ' page' : ' pages') : '';
+    $('preview-id').textContent = S.boardId(out.boards[0]);
+    window.YorozuScreen.detailsSummary({
+      'opt-cards': (s.mode === 'muki' ? 'forward and turn' : 'arrows') + (s.big ? ', large' : ''),
+      'opt-parts': (pp === 'letter' ? 'Letter' : 'A4') + ', ' + (s.boards > 1 ? face.parts.replace('board', s.boards + ' boards') : face.parts || 'nothing'),
+      'opt-name': (s.name ? s.name + ', ' : '') + s.seed,
+    });
+    bar.set(n ? face.made : '');
     if (!sharedView) store.set('en_settings', s);
     store.set('en_paper', pp);
     window.yzUsed?.();
     return s;
   }
-
-  // 見本は用紙を画面の幅に縮める（印刷では原寸）
-  function fitPreview() {
-    var box = $('sheets'), w = box.clientWidth, pw = (paper() === 'letter' ? 215.9 : 210) * 96 / 25.4;
-    if (!w) return;
-    var z = Math.min(1, (w - 4) / pw);
-    box.style.setProperty('--z', String(z));
-    box.style.setProperty('--zs', String(z * 0.3));
-  }
-  addEventListener('resize', fitPreview);
 
   function doPrint() {
     render();
@@ -87,7 +87,7 @@
   $('btn-new').addEventListener('click', function () { $('seed').value = newSeed(); changed(); });
 
   function changed() { if (sharedView) { sharedView = false; $('shared-banner').hidden = true; } render(); }
-  document.querySelectorAll('#sec-type input, #sec-opts input, #opt-more input, #opt-more select').forEach(function (el) {
+  document.querySelectorAll('.v3-set input, .v3-fold input, .v3-fold select').forEach(function (el) {
     el.addEventListener(el.type === 'text' || el.type === 'number' ? 'input' : 'change', changed);
   });
 
@@ -140,12 +140,10 @@
     apply(store.get('en_settings', null) || { seed: newSeed() });
   }
   render();
+  document.documentElement.classList.remove('js-loading');
 
   // 開いているページに共有リンクを貼ったとき（# だけ変わるので読み込み直さない）も、共有の盤面にする
   addEventListener('hashchange', function () { if (C.fromShareHash(location.hash)) location.reload(); });
-
-  // ブラウザのメニュー（Ctrl+P）から印刷しても見本がそのまま出る
-  addEventListener('beforeprint', fitPreview);
 
   // オフライン対応。Service Worker は日本語版と同じ ../sw.js（スコープ /unplugged/）
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

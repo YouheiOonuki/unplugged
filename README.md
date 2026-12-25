@@ -43,15 +43,16 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 | `try.html` / `try.js` | ためす画面（こどもが操作する。AdSense は meta だけ） |
 | `jugyou.html` | 授業の流れ（3 つの例） |
 | `guide.html` | 使い方・カードのきまり・よくある質問・ご利用上の注意・更新履歴 |
-| `en/index.html` / `en/main-en.js` / `en/guide.html` / `en/lessons.html` | 英語版の本体 / 画面の制御（用紙の選択つき）/ 使い方・FAQ / 授業の例（`index.html`・`guide.html`・`jugyou.html` と hreflang で対） |
+| `en/index.html` / `en/main-en.js` / `en/guide.html` / `en/lessons.html` | 英語版の本体（並びは日本語版と同じ）/ 画面の制御（用紙の選択つき）/ 使い方・FAQ / 授業の例（`index.html`・`guide.html`・`jugyou.html` と hreflang で対） |
 | `print/index.html` | 印刷物のクレジットの着地ページ（noindex・sitemap に載せない） |
 | `puzzle.js` | 盤面の生成・プログラムの実行・いちばん短い道の探索（純粋関数） |
 | `sheets.js` | 印刷するページと盤面・カードの SVG（HTML の文字列）。文は `TXT.ja`・`TXT.en`、用紙は `paper`（`a4`・`letter`） |
 | `calc.js` | 設定の正規化・共有リンク・バックアップファイル |
 | `constants.js` | 出典と確認日（`CHECKED`） |
+| `full.js` | 紙を全部見せる画面（日本語版と英語版の両方が使う） |
 | `screen.js` | 画面の部品（上端の固定バー、`details` の `summary` の状態表示） |
 | `style.css` | 見た目（ダークモード対応。プリントは白地のまま）。先頭の `yorozu-common:begin`〜`end` はサイト共通の部品とトークン（手で直さない。正本は youheioonuki.github.io の `tools/common/yorozu-common.css`、`tools/sync-common.mjs` で配る） |
-| `sw.js` / `manifest.webmanifest` | オフライン対応（キャッシュ `unplugged-v3`。英語版のページも） |
+| `sw.js` / `manifest.webmanifest` | オフライン対応（キャッシュ名は `sw.js` の `CACHE_NAME`。英語版のページも） |
 | `404.html` | ツール配下の存在しない URL で出るページ（サイト共通のもの） |
 | `favicon.svg` / `apple-touch-icon.png` / `og-image.png` | アイコン / ホーム画面用アイコン / SNS 共有用画像（1200×630） |
 | `sitemap.xml` | サイトマップ（本体・使い方・ためす・授業の流れと、その英語版 3 ページ。hreflang つき） |
