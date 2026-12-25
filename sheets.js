@@ -204,10 +204,18 @@
   function rules(board, lang) { return L(lang).rules(board); }
   function boardId(board) { return board.step + '-' + board.level.charAt(0) + (board.mode === 'muki' ? 'm' : 'y') + '-' + board.seed; }
 
+  // 名前の字の幅（全角を 1 とした目安）。全角 11 字分を超えると右端が紙から切れるので、欄（50 mm）に収まる大きさに縮める
+  function nameStyle(name) {
+    var em = 0;
+    Array.from(name).forEach(function (ch) {
+      em += !/[\x20-\x7e]/.test(ch) ? 1 : /[ijlI.,'| ]/.test(ch) ? 0.28 : /[frt]/.test(ch) ? 0.38 : /[mwMW@%]/.test(ch) ? 0.92 : /[A-Z]/.test(ch) ? 0.66 : 0.57;
+    });
+    return em > 11.3 ? ' style="font-size:' + (47 / em).toFixed(2) + 'mm"' : '';
+  }
   function head(title, sub, o, badge) {
     var T = L(o.lang);
     return '<header class="sh-head"><div class="sh-title"><h3>' + (badge ? '<span class="ans-badge">' + esc(badge) + '</span> ' : '') + esc(title) + '</h3><p class="sh-sub">' + esc(sub) + '</p></div>' +
-      (o.nameField === false ? '' : '<div class="sh-fields"><span class="f"><span class="lbl">' + esc(T.name) + '</span><span class="box name">' + (o.name ? '<span class="name-dark">' + esc(o.name) + '</span>' : '') + '</span></span></div>') + '</header>';
+      (o.nameField === false ? '' : '<div class="sh-fields"><span class="f"><span class="lbl">' + esc(T.name) + '</span><span class="box name">' + (o.name ? '<span class="name-dark"' + nameStyle(o.name) + '>' + esc(o.name) + '</span>' : '') + '</span></span></div>') + '</header>';
   }
   function foot(o, left) {
     return '<footer class="sh-foot"><span>' + esc(left || '') + '</span><span>' + (o.credit === false ? '' : esc(L(o.lang).credit)) + '</span></footer>';

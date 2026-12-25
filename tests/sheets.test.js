@@ -100,3 +100,14 @@ test('constants: 出典に URL と確認日（YYYY-MM-DD）', () => {
   assert.match(K.CHECKED, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(K.tebiki.source && K.tebiki.url.startsWith('https://www.mext.go.jp/') && K.tebiki.checked === K.CHECKED);
 });
+
+test('名前は 20 字まで欄に収まる。11 字までは字の大きさを変えない（日英とも）', () => {
+  for (const lang of ['ja', 'en']) {
+    const b = P.generate({ step: 1, level: 'easy', mode: 'yaji', seed: 7 });
+    const size = (name) => (S.boardPage(b, { name, lang }).match(/class="name-dark"(?: style="font-size:([\d.]+)mm")?/) || [])[1];
+    for (const n of [1, 9, 11]) assert.equal(size('あ'.repeat(n)), undefined, String(n));
+    for (const n of [12, 16, 20]) assert.ok(size('あ'.repeat(n)) * n <= 47.2, String(n));
+    assert.equal(size('Maximilian Alexander'), undefined);
+    assert.ok(size('W'.repeat(20)) * 20 * 0.92 <= 47.2);
+  }
+});
